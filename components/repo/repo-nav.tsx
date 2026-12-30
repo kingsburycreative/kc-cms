@@ -62,7 +62,7 @@ const RepoNav = ({
     const mediaItems = configObject.media?.map((item: any) => ({
       key: item.name || "media",
       icon: <FolderOpen className="h-5 w-5 mr-2" />,
-      href: shortHref(`/${config.owner}/${config.repo}/${encodeURIComponent(config.branch)}/media/${item.name}`),
+      href: shortHref(`/${config.owner}/${config.repo}/${encodeURIComponent(config.branch)}/media/${encodeURIComponent(item.name)}`),
       label: item.label || item.name || "Media"
     })) || [];
 

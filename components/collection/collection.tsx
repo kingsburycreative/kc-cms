@@ -549,7 +549,7 @@ export function Collection({ name, path }: { name: string; path?: string }) {
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
                 )}
-                href={shortHref(`/${config.owner}/${config.repo}/${encodeURIComponent(config.branch)}/collection/${name}/edit/${encodeURIComponent(row.original.path)}`)}
+                href={shortHref(`/${config.owner}/${config.repo}/${encodeURIComponent(config.branch)}/collection/${encodeURIComponent(name)}/edit/${encodeURIComponent(row.original.path)}`)}
               >
                 Edit
               </Link>

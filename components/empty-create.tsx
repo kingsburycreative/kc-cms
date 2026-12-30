@@ -45,7 +45,7 @@ const EmptyCreate = ({
     if (type === "media") {
       path = `${schema.input}/.gitkeep`;
       toCreate = "media folder";
-      redirectTo = `${redirectTo}/media/${schema.name}`;
+      redirectTo = `${redirectTo}/media/${encodeURIComponent(schema.name)}`;
     } else {
       if (schema.type === "file") {
         path = schema.path;
@@ -61,7 +61,7 @@ const EmptyCreate = ({
         path = `${schema.path}/.gitkeep`;
         toCreate = "collection folder";
       }
-      redirectTo = `${redirectTo}/${schema.type}/${schema.name}`;
+      redirectTo = `${redirectTo}/${encodeURIComponent(schema.type)}/${encodeURIComponent(schema.name)}`;
     }
   } else {
     throw new Error(`Invalid type "${type}".`);
