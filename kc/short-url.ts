@@ -100,8 +100,23 @@ export function isStaticPath(pathname: string, method: string): boolean {
   return resolveShort(pathname, method) === null;
 }
 
+// False when a browser could read the path as another host or climb out of it:
+// an empty segment (//), a dot segment (plain or %2e), a backslash or a control
+// character. Names and types come from a repo's .pages.yml, which anyone can
+// write, and Next prefetches every link it shows.
+function staysInApp(path: string): boolean {
+  if (!path.startsWith("/") || /[\\\u0000-\u001f\u007f]/.test(path)) return false;
+  const segments = path.slice(1).split("/");
+  return segments.every((segment, i) => {
+    if (segment === "") return i === segments.length - 1;
+    const plain = segment.replace(/%2e/gi, ".");
+    return plain !== "." && plain !== "..";
+  });
+}
+
 export function shortHref(fullPath: string): string {
   const [path, suffix] = splitSuffix(fullPath);
+  if (!staysInApp(path)) return "/";
   const segments = path.split("/");
   if (
     segments.length < 4 ||

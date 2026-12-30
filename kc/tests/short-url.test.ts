@@ -72,6 +72,36 @@ test("shortHref leaves other paths alone", () => {
   assert.equal(shortHref("/KingsburyCreative/x/main/y?q=1#h"), "/x/y?q=1#h");
 });
 
+// The names and types in these links come from a repo's .pages.yml, which an
+// outsider can write.
+test("a link never climbs out of the app or turns into another host", () => {
+  const climbs = [
+    "../../../..//evil.example/z",
+    "..",
+    ".",
+    "%2e%2e/x",
+    ".%2E/x",
+    "x//evil.example",
+    "\\\\evil.example",
+    "x\t/y",
+    "x\n/y",
+  ];
+  for (const base of [FULL, "/acme/x/dev"]) {
+    for (const bad of climbs) {
+      assert.equal(shortHref(`${base}/${bad}/edit/a.md`), "/", bad);
+      assert.equal(shortHref(`${base}/collection/${bad}/edit/a.md?x=1`), "/", bad);
+    }
+  }
+  assert.equal(shortHref("//evil.example/x"), "/");
+  assert.equal(shortHref("https://evil.example/x"), "/");
+});
+
+test("ordinary names with dots, spaces and a trailing slash still link", () => {
+  assert.equal(shortHref(`${FULL}/collection/v1.2/edit/a%2F..b.md`), "/besciworks/collection/v1.2/edit/a%2F..b.md");
+  assert.equal(shortHref(`${FULL}/media/my%20files/`), "/besciworks/media/my%20files/");
+  assert.equal(shortHref(`${FULL}/collection/x?path=a/../b//c`), "/besciworks/collection/x?path=a/../b//c");
+});
+
 test("a full path with main as its fifth segment gives null", () => {
   assert.equal(resolveShort("/kingsburycreative/site/main/x/main", "GET"), null);
   assert.equal(resolveShort("/kingsburycreative/site/main/edit/main", "GET"), null);
